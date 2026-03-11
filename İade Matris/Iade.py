@@ -7,14 +7,14 @@ from tkinter import filedialog, messagebox
 
 def process_files():
 
-    t52_path = filedialog.askopenfilename(title="T52 dosyasını seçin", filetypes=[("Excel files", "*.xlsx")])
-    s311_path = filedialog.askopenfilename(title="311 dosyasını seçin", filetypes=[("Excel files", "*.xlsx")])
+    t52_path = filedialog.askopenfilename(title="select axata T52 file", filetypes=[("Excel files", "*.xlsx")])
+    s311_path = filedialog.askopenfilename(title="select sap 311 file", filetypes=[("Excel files", "*.xlsx")])
 
     if not t52_path or not s311_path:
-        messagebox.showerror("Hata", "Tüm dosyaları seçmelisiniz!")
+        messagebox.showerror("Error", "You must select the all files")
         return
 
-
+# Due to the Turkish interface output, the names of the 'df columns' are in Turkish in these lines.
     t52 = pd.read_excel(t52_path)
     t52["Giriş tarihi"] = pd.to_datetime(t52["Giriş tarihi"], format="%d.%m.%Y %H:%M:%S", dayfirst=True)
     t52["Tarih"] = t52["Giriş tarihi"].dt.date
@@ -77,16 +77,16 @@ def process_files():
 
     save_path = filedialog.asksaveasfilename(defaultextension=".xlsx",
                                              filetypes=[("Excel files", "*.xlsx")],
-                                             title="Kaydedilecek dosyayı seçin")
+                                             title="Select the files to save")
     if not save_path:
         return
 
     with pd.ExcelWriter(save_path, engine="openpyxl") as writer:
-        merged.to_excel(writer, sheet_name="Karşılaştırma")
+        merged.to_excel(writer, sheet_name="Comparison")
 
 
     wb = load_workbook(save_path)
-    ws = wb["Karşılaştırma"]
+    ws = wb["Comparison"]
 
     blue_fill = PatternFill(start_color="79BBFC", end_color="79BBFC", fill_type="solid")
     grey_fill = PatternFill(start_color="D3D3D3", end_color="D3D3D3", fill_type="solid")
@@ -98,19 +98,19 @@ def process_files():
             cell.fill = grey_fill
 
     wb.save(save_path)
-    messagebox.showinfo("Başarılı", "Karşılaştırma matrisi oluşturuldu ve kaydedildi 👍🏻")
+    messagebox.showinfo("Successful", "A comparison matrix was created and saved. ")
     root.destroy()
 
 
 
 root = tk.Tk()
-root.title("İade Giriş Karşılaştırma Matrisi Oluştur")
+root.title("Create a comparison matrix for return transaction. ")
 root.geometry("400x200")
 
-label = tk.Label(root, text="T52 ve 311 kayıt dosyalarını seçip matris oluşturabilirsiniz", wraplength=350)
+label = tk.Label(root, text="Select the SAP 311 and Axata T52 transaction log files. ", wraplength=350)
 label.pack(pady=20)
 
-button = tk.Button(root, text="Dosyaları Seç ve Matris Oluştur", command=process_files)
+button = tk.Button(root, text="Select the files and create a matrix. ", command=process_files)
 button.pack(pady=20)
 
 root.mainloop()
